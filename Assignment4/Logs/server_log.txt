@@ -35,3 +35,8 @@
 [05:03 pm] ali connected from 127.0.0.1
 [05:04 pm] discortx disconnected from 127.0.0.1
 [05:04 pm] ali disconnected from 127.0.0.1
+[06:15 PM] dasa registered from 127.0.0.1
+[06:15 PM] dasa connected from 127.0.0.1
+[06:19 PM] dasa disconnected from 127.0.0.1
+[06:40 PM] dasa connected from 127.0.0.1
+[06:42 PM] dasa disconnected from 127.0.0.1

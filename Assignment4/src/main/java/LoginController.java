@@ -202,31 +202,15 @@ public class LoginController {
             @Override protected String call() throws Exception { return work.call(); }
         };
         task.setOnSucceeded(e -> onSuccess.accept(task.getValue()));
-        task.setOnFailed(e    -> onError.accept(task.getException()));
-        Thread t = new Thread(task);
+        task.setOnFailed(e -> onError.accept(task.getException()));
+        Thread t = new Thread(task, "login-io");
         t.setDaemon(true);
         t.start();
     }
 
-    private void shakeCard() {
-        TranslateTransition shake = new TranslateTransition(Duration.millis(55), loginCard);
-        shake.setByX(9); shake.setCycleCount(6); shake.setAutoReverse(true);
-        shake.setOnFinished(e -> loginCard.setTranslateX(0));
-        shake.play();
-    }
-
-    private void pulse(javafx.scene.Node node, double scale) {
-        ScaleTransition st = new ScaleTransition(Duration.millis(80), node);
-        st.setToX(scale); st.setToY(scale); st.play();
-    }
-
-    private void showStatus(Label label, String msg, boolean isError) {
-        label.setText(msg);
-        label.setStyle(isError
-                ? "-fx-font-size: 12; -fx-text-fill: #FF6B6B; -fx-text-alignment: center;"
-                : "-fx-font-size: 12; -fx-text-fill: #7C3AED; -fx-text-alignment: center;");
-        FadeTransition ft = new FadeTransition(Duration.millis(180), label);
-        ft.setFromValue(0); ft.setToValue(1); ft.play();
+    private void showStatus(Label label, String text, boolean isError) {
+        label.setText(text);
+        label.setStyle("-fx-font-size: 12; -fx-text-fill: " + (isError ? "#FF6B6B" : "#22C55E") + ";");
     }
 
     private void clearStatus() {
@@ -234,40 +218,41 @@ public class LoginController {
         regStatusLabel.setText("");
     }
 
-    private void styleActionButton(Button btn, String color) {
-        String normal, hover;
-        if (color.equals("purple")) {
-            normal = "-fx-background-color: linear-gradient(to right,#7C3AED,#4F46E5);" +
-                     "-fx-background-radius:10;-fx-text-fill:white;-fx-font-size:14;" +
-                     "-fx-font-weight:bold;-fx-pref-height:46;-fx-cursor:hand;" +
-                     "-fx-effect:dropshadow(gaussian,rgba(124,58,237,0.45),14,0,0,5);";
-            hover  = "-fx-background-color: linear-gradient(to right,#8B4CF7,#5B51F0);" +
-                     "-fx-background-radius:10;-fx-text-fill:white;-fx-font-size:14;" +
-                     "-fx-font-weight:bold;-fx-pref-height:46;-fx-cursor:hand;" +
-                     "-fx-effect:dropshadow(gaussian,rgba(124,58,237,0.65),18,0,0,7);";
-        } else {
-            normal = "-fx-background-color: linear-gradient(to right,#059669,#0D9488);" +
-                     "-fx-background-radius:10;-fx-text-fill:white;-fx-font-size:14;" +
-                     "-fx-font-weight:bold;-fx-pref-height:46;-fx-cursor:hand;" +
-                     "-fx-effect:dropshadow(gaussian,rgba(5,150,105,0.45),14,0,0,5);";
-            hover  = "-fx-background-color: linear-gradient(to right,#10B981,#14B8A6);" +
-                     "-fx-background-radius:10;-fx-text-fill:white;-fx-font-size:14;" +
-                     "-fx-font-weight:bold;-fx-pref-height:46;-fx-cursor:hand;" +
-                     "-fx-effect:dropshadow(gaussian,rgba(5,150,105,0.65),18,0,0,7);";
-        }
-        btn.setOnMouseEntered(e -> btn.setStyle(hover));
-        btn.setOnMouseExited(e  -> btn.setStyle(normal));
-    }
-
     private String tabActiveStyle() {
-        return "-fx-background-color:#7C3AED;-fx-background-radius:8;" +
-               "-fx-text-fill:white;-fx-font-size:13;-fx-font-weight:bold;" +
-               "-fx-pref-height:34;-fx-cursor:hand;";
+        return "-fx-background-color: #7C3AED; -fx-background-radius: 8;" +
+               "-fx-text-fill: white; -fx-font-size: 13; -fx-font-weight: bold;" +
+               "-fx-pref-height: 34; -fx-cursor: hand;";
     }
 
     private String tabInactiveStyle() {
-        return "-fx-background-color:transparent;-fx-background-radius:8;" +
-               "-fx-text-fill:#6B7280;-fx-font-size:13;-fx-font-weight:bold;" +
-               "-fx-pref-height:34;-fx-cursor:hand;";
+        return "-fx-background-color: transparent; -fx-background-radius: 8;" +
+               "-fx-text-fill: #6B7280; -fx-font-size: 13; -fx-font-weight: bold;" +
+               "-fx-pref-height: 34; -fx-cursor: hand;";
+    }
+
+    private void styleActionButton(Button btn, String variant) {
+        if ("green".equals(variant)) {
+            btn.setStyle("-fx-background-color: linear-gradient(to right, #059669, #0D9488);" +
+                         "-fx-background-radius: 10; -fx-text-fill: white; -fx-font-size: 14;" +
+                         "-fx-font-weight: bold; -fx-pref-height: 46; -fx-cursor: hand;" +
+                         "-fx-effect: dropshadow(gaussian, rgba(5,150,105,0.45), 14, 0, 0, 5);");
+        } else {
+            btn.setStyle("-fx-background-color: linear-gradient(to right, #7C3AED, #4F46E5);" +
+                         "-fx-background-radius: 10; -fx-text-fill: white; -fx-font-size: 14;" +
+                         "-fx-font-weight: bold; -fx-pref-height: 46; -fx-cursor: hand;" +
+                         "-fx-effect: dropshadow(gaussian, rgba(124,58,237,0.45), 14, 0, 0, 5);");
+        }
+    }
+
+    private void shakeCard() {
+        TranslateTransition shake = new TranslateTransition(Duration.millis(70), loginCard);
+        shake.setFromX(-6); shake.setToX(6);
+        shake.setCycleCount(6); shake.setAutoReverse(true);
+        shake.play();
+    }
+
+    private void pulse(Button btn, double scale) {
+        ScaleTransition st = new ScaleTransition(Duration.millis(80), btn);
+        st.setToX(scale); st.setToY(scale); st.play();
     }
 }

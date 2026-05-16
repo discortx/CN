@@ -3,7 +3,7 @@ echo ================================================
 echo  Compiling JavaFX Client
 echo ================================================
 
-SET JAVAFX_LIB=C:\javafx\javafx-sdk-21.0.6\lib
+SET JAVAFX_LIB=D:\P\Program Files\javafx-sdk-26.0.1\lib
 
 if not exist "%JAVAFX_LIB%" (
     echo.

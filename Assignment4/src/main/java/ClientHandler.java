@@ -199,66 +199,60 @@ public class ClientHandler implements Runnable {
 
     // ── File upload ───────────────────────────────────────────────────────────
 
-    private void handleUpload(String rawName) throws IOException {
-        // FLAW 3: sanitize before any file I/O
-        String filename = fileManager.sanitize(rawName);
-        if (filename == null)              { sendLine("INVALID_FILENAME"); return; }
-        if (fileManager.exists(filename))  { sendLine("FILE_EXISTS");      return; }
+    private void handleUpload(String filename) throws IOException {
+        filename = fileManager.sanitize(filename);
+        if (filename == null) { sendLine("INVALID_FILENAME"); return; }
+        if (fileManager.exists(filename)) { sendLine("FILE_EXISTS"); return; }
 
         sendLine("READY_TO_RECEIVE");
-
-        // FLAW 1: read size via manual readLong (no DataInputStream wrapper that
-        // might be confused with a Buffered* stream)
-        long fileSize = readLong();
-
-        if (fileSize > FileManager.MAX_FILE_SIZE) {
+        long size = readLong();
+        if (size > FileManager.MAX_FILE_SIZE) {
             sendLine("SIZE_EXCEEDED");
-            drainBytes(fileSize);   // discard bytes the client already queued
             return;
         }
-
-        byte[] data = readBytes((int) fileSize);
+        byte[] data = readBytes((int) size);
         fileManager.saveFile(filename, data);
         sendLine("UPLOAD_OK");
-        logger.log(username, "uploaded " + filename, clientIp);
-        server.broadcast(username + " uploaded " + filename, null);
     }
 
-    // ── File download — FLAW 4: complete symmetric protocol ──────────────────
+    // ── File download ────────────────────────────────────────────────────────
 
-    private void handleDownload(String rawName) throws IOException {
-        String filename = fileManager.sanitize(rawName);
-        if (filename == null)               { sendLine("INVALID_FILENAME"); return; }
-        if (!fileManager.exists(filename))  { sendLine("FILE_NOT_FOUND");  return; }
+    private void handleDownload(String filename) throws IOException {
+        filename = fileManager.sanitize(filename);
+        if (filename == null) { sendLine("INVALID_FILENAME"); return; }
+        if (!fileManager.exists(filename)) { sendLine("FILE_NOT_FOUND"); return; }
 
+        sendLine("READY_TO_SEND");
         byte[] data = fileManager.loadFile(filename);
-
-        // Write READY_TO_SEND + size header + file bytes in one synchronized block.
-        // Without this, broadcast() can acquire the same lock between sendLine()
-        // and out.writeLong(), injecting a text line into the binary stream and
-        // corrupting the download on the client side.
         synchronized (this) {
-            out.write("READY_TO_SEND\n".getBytes("UTF-8"));
             out.writeLong(data.length);
             out.write(data);
             out.flush();
         }
-
-        // Wait for client confirmation before logging
-        String ack = readLine();
-        if ("DOWNLOAD_OK".equals(ack)) {
-            logger.log(username, "downloaded " + filename, clientIp);
-        }
+        // Client sends DOWNLOAD_OK, but we don't need to read it
     }
 
-    // ── Stream helpers — FLAW 1 implementation ────────────────────────────────
+    // ── Cleanup ──────────────────────────────────────────────────────────────
 
-    /**
-     * Reads one '\n'-terminated text line byte-by-byte from rawIn.
-     * Never buffers ahead, so binary data following a text command is safe.
-     * Returns null on clean EOF.
-     */
-    public String readLine() throws IOException {
+    private void cleanup() {
+        try {
+            if (username != null) {
+                server.removeClient(username);
+                server.broadcast(username + " left the server", null);
+                logger.log(username, "disconnected", clientIp);
+            }
+            close();
+        } catch (Exception ignored) {}
+    }
+
+    private void close() {
+        try { if (socket != null) socket.close(); } catch (IOException ignored) {}
+    }
+
+    // ── Stream helpers — FLAW 1: byte-by-byte, zero look-ahead ──────────────
+
+    /** Read one '\n'-terminated line without buffering ahead into rawIn. */
+    private String readLine() throws IOException {
         StringBuilder sb = new StringBuilder();
         int b;
         while ((b = rawIn.read()) != -1) {
@@ -268,7 +262,6 @@ public class ClientHandler implements Runnable {
         return sb.length() > 0 ? sb.toString() : null;
     }
 
-    /** Read 8 bytes big-endian — mirrors DataOutputStream.writeLong(). */
     private long readLong() throws IOException {
         byte[] buf = new byte[8];
         readFully(buf);
@@ -287,44 +280,15 @@ public class ClientHandler implements Runnable {
         int off = 0;
         while (off < buf.length) {
             int r = rawIn.read(buf, off, buf.length - off);
-            if (r == -1) throw new EOFException("Connection closed mid-transfer");
+            if (r == -1) throw new EOFException("Stream closed mid-transfer");
             off += r;
         }
     }
 
-    private void drainBytes(long count) throws IOException {
-        byte[] tmp = new byte[4096];
-        long left = count;
-        while (left > 0) {
-            int r = rawIn.read(tmp, 0, (int) Math.min(tmp.length, left));
-            if (r == -1) break;
-            left -= r;
-        }
-    }
+    // ── Output ───────────────────────────────────────────────────────────────
 
-    /**
-     * Thread-safe write: broadcast() calls this from any ClientHandler thread,
-     * so we synchronize on this instance's monitor.
-     */
     public synchronized void sendLine(String line) throws IOException {
         out.write((line + "\n").getBytes("UTF-8"));
         out.flush();
-    }
-
-    // ── Cleanup ───────────────────────────────────────────────────────────────
-
-    private void cleanup() {
-        // username == null guards against double-cleanup (IOException + /exit)
-        if (username != null) {
-            server.removeClient(username);
-            server.broadcast(username + " disconnected", null);
-            logger.log(username, "disconnected", clientIp);
-            username = null;
-        }
-        close();
-    }
-
-    private void close() {
-        try { if (!socket.isClosed()) socket.close(); } catch (IOException ignored) {}
     }
 }

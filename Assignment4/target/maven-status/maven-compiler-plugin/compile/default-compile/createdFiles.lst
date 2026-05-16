@@ -1,0 +1,12 @@
+AuthManager.class
+ServerLogger.class
+ChatController$1.class
+LoginController$1.class
+ChatClient.class
+ClientHandler.class
+FileManager.class
+ChatController.class
+Main.class
+ChatClient$MessageListener.class
+Server.class
+LoginController.class

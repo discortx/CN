@@ -7,7 +7,7 @@ PREREQUISITES
 -------------
 - Java 17+ (JDK)
 - JavaFX SDK 17+ (download from https://openjfx.io)
-  Extract to a known path, e.g. C:\javafx-sdk-21\
+  Extract to a known path, e.g. D:\P\Program Files\javafx-sdk-26.0.1\
 - No third-party networking libraries required.
 
 PROJECT STRUCTURE
@@ -54,13 +54,13 @@ Step 1: Open a NEW terminal and navigate to the Client directory.
 
 Step 2: Compile — replace <PATH_TO_JAVAFX> with your JavaFX lib path.
 
-  javac --module-path "C:\javafx-sdk-21\lib" ^
+  javac --module-path "D:\P\Program Files\javafx-sdk-26.0.1\lib" ^
         --add-modules javafx.controls,javafx.fxml ^
         *.java
 
 Step 3: Run the GUI client.
 
-  java --module-path "C:\javafx-sdk-21\lib" ^
+  java --module-path "D:\P\Program Files\javafx-sdk-26.0.1\lib" ^
        --add-modules javafx.controls,javafx.fxml ^
        Main
 
