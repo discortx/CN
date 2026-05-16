@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+
+<StackPane xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="LoginController"
+           prefWidth="440" prefHeight="600"
+           style="-fx-background-color: linear-gradient(to bottom right, #0D0D1F, #1A0A35);">
+
+    <VBox fx:id="loginCard" maxWidth="500" alignment="TOP_CENTER"
+          style="-fx-background-color: #16162A;
+                 -fx-background-radius: 20;
+                 -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 50, 0, 0, 20);">
+
+        <!-- Header gradient banner -->
+        <VBox alignment="CENTER" spacing="6"
+              style="-fx-background-color: linear-gradient(to bottom right, #7C3AED, #4F46E5);
+                     -fx-background-radius: 20 20 0 0;
+                     -fx-padding: 28 0 22 0;">
+            <Label text="&#128172;" style="-fx-font-size: 32;"/>
+            <Label text="Messenger"
+                   style="-fx-font-size: 20; -fx-font-weight: bold; -fx-text-fill: white;"/>
+        </VBox>
+
+        <!-- Tab toggle: Login / Register -->
+        <HBox style="-fx-padding: 16 34 0 34;">
+            <HBox style="-fx-background-color: #20203A; -fx-background-radius: 10; -fx-padding: 3;"
+                  HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                <Button fx:id="loginTabBtn" text="Login" onAction="#switchToLogin"
+                        maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                        style="-fx-background-color: #7C3AED; -fx-background-radius: 8;
+                               -fx-text-fill: white; -fx-font-size: 13; -fx-font-weight: bold;
+                               -fx-pref-height: 34; -fx-cursor: hand;"/>
+                <Button fx:id="registerTabBtn" text="Register" onAction="#switchToRegister"
+                        maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                        style="-fx-background-color: transparent; -fx-background-radius: 8;
+                               -fx-text-fill: #6B7280; -fx-font-size: 13; -fx-font-weight: bold;
+                               -fx-pref-height: 34; -fx-cursor: hand;"/>
+            </HBox>
+        </HBox>
+
+        <!-- ── LOGIN FORM ── -->
+        <VBox fx:id="loginForm" spacing="5" style="-fx-padding: 18 34 30 34;">
+
+            <Label text="USERNAME"
+                   style="-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #6B7280;"/>
+            <TextField fx:id="hostField" text="localhost" promptText="localhost" visible="false" managed="false"/>
+            <TextField fx:id="usernameField" promptText="e.g. ali"
+                       style="-fx-background-color: #20203A; -fx-background-radius: 8;
+                              -fx-border-color: #2D2D50; -fx-border-radius: 8; -fx-border-width: 1;
+                              -fx-text-fill: #E0E0F0; -fx-prompt-text-fill: #4A4A6A;
+                              -fx-font-size: 13; -fx-padding: 10 14; -fx-pref-height: 42;"/>
+
+            <Label text="PASSWORD"
+                   style="-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #6B7280; -fx-padding: 8 0 0 0;"/>
+            <PasswordField fx:id="passwordField" promptText="••••••••"
+                           style="-fx-background-color: #20203A; -fx-background-radius: 8;
+                                  -fx-border-color: #2D2D50; -fx-border-radius: 8; -fx-border-width: 1;
+                                  -fx-text-fill: #E0E0F0; -fx-prompt-text-fill: #4A4A6A;
+                                  -fx-font-size: 13; -fx-padding: 10 14; -fx-pref-height: 42;"/>
+
+            <Button fx:id="connectButton" text="Login" onAction="#onConnect"
+                    maxWidth="Infinity"
+                    style="-fx-background-color: linear-gradient(to right, #7C3AED, #4F46E5);
+                           -fx-background-radius: 10; -fx-text-fill: white; -fx-font-size: 14;
+                           -fx-font-weight: bold; -fx-pref-height: 46; -fx-cursor: hand;
+                           -fx-effect: dropshadow(gaussian, rgba(124,58,237,0.45), 14, 0, 0, 5);">
+                <VBox.margin><Insets top="10"/></VBox.margin>
+            </Button>
+
+            <Label fx:id="statusLabel" text="" wrapText="true" maxWidth="Infinity"
+                   alignment="CENTER"
+                   style="-fx-font-size: 12; -fx-text-fill: #FF6B6B; -fx-text-alignment: center;">
+                <VBox.margin><Insets top="2"/></VBox.margin>
+            </Label>
+        </VBox>
+
+        <!-- ── REGISTER FORM (hidden by default) ── -->
+        <VBox fx:id="registerForm" spacing="5" visible="false" managed="false"
+              style="-fx-padding: 18 34 30 34;">
+
+            <Label text="USERNAME"
+                   style="-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #6B7280;"/>
+            <TextField fx:id="regUsernameField" promptText="Choose a username"
+                       style="-fx-background-color: #20203A; -fx-background-radius: 8;
+                              -fx-border-color: #2D2D50; -fx-border-radius: 8; -fx-border-width: 1;
+                              -fx-text-fill: #E0E0F0; -fx-prompt-text-fill: #4A4A6A;
+                              -fx-font-size: 13; -fx-padding: 10 14; -fx-pref-height: 42;"/>
+
+            <Label text="PASSWORD"
+                   style="-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #6B7280; -fx-padding: 8 0 0 0;"/>
+            <PasswordField fx:id="regPasswordField" promptText="Choose a password"
+                           style="-fx-background-color: #20203A; -fx-background-radius: 8;
+                                  -fx-border-color: #2D2D50; -fx-border-radius: 8; -fx-border-width: 1;
+                                  -fx-text-fill: #E0E0F0; -fx-prompt-text-fill: #4A4A6A;
+                                  -fx-font-size: 13; -fx-padding: 10 14; -fx-pref-height: 42;"/>
+
+            <Label text="CONFIRM PASSWORD"
+                   style="-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #6B7280; -fx-padding: 8 0 0 0;"/>
+            <PasswordField fx:id="regConfirmField" promptText="Repeat password"
+                           style="-fx-background-color: #20203A; -fx-background-radius: 8;
+                                  -fx-border-color: #2D2D50; -fx-border-radius: 8; -fx-border-width: 1;
+                                  -fx-text-fill: #E0E0F0; -fx-prompt-text-fill: #4A4A6A;
+                                  -fx-font-size: 13; -fx-padding: 10 14; -fx-pref-height: 42;"/>
+
+            <Button fx:id="registerButton" text="Create Account" onAction="#onRegister"
+                    maxWidth="Infinity"
+                    style="-fx-background-color: linear-gradient(to right, #059669, #0D9488);
+                           -fx-background-radius: 10; -fx-text-fill: white; -fx-font-size: 14;
+                           -fx-font-weight: bold; -fx-pref-height: 46; -fx-cursor: hand;
+                           -fx-effect: dropshadow(gaussian, rgba(5,150,105,0.45), 14, 0, 0, 5);">
+                <VBox.margin><Insets top="10"/></VBox.margin>
+            </Button>
+
+            <Label fx:id="regStatusLabel" text="" wrapText="true" maxWidth="Infinity"
+                   alignment="CENTER"
+                   style="-fx-font-size: 12; -fx-text-fill: #FF6B6B; -fx-text-alignment: center;">
+                <VBox.margin><Insets top="2"/></VBox.margin>
+            </Label>
+        </VBox>
+
+    </VBox>
+</StackPane>

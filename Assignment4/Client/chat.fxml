@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="ChatController"
+            prefWidth="900" prefHeight="640"
+            style="-fx-background-color: #F0F2F5;">
+
+    <!-- ── Top header bar ───────────────────────────────────────────────── -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10"
+              style="-fx-background-color: #FFFFFF;
+                     -fx-padding: 12 20;
+                     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.07), 8, 0, 0, 2);">
+
+            <!-- Purple accent stripe -->
+            <Region prefWidth="4" minWidth="4" maxWidth="4"
+                    prefHeight="28" minHeight="28" maxHeight="28"
+                    style="-fx-background-color: #7C3AED; -fx-background-radius: 2;"/>
+
+            <VBox spacing="1">
+                <Label fx:id="titleLabel" text="Chat"
+                       style="-fx-font-size: 15; -fx-font-weight: bold; -fx-text-fill: #1F2937;"/>
+                <Label fx:id="statusBar" text="Connected"
+                       style="-fx-font-size: 11; -fx-text-fill: #22C55E;"/>
+            </VBox>
+
+            <!-- Spacer -->
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <!-- Online indicator dot — fixed size so HBox cannot stretch it -->
+            <Region fx:id="onlineDot"
+                    prefWidth="8" minWidth="8" maxWidth="8"
+                    prefHeight="8" minHeight="8" maxHeight="8"
+                    style="-fx-background-color: #22C55E; -fx-background-radius: 4;"/>
+            <Label fx:id="onlineLabel" text="Online"
+                   style="-fx-font-size: 12; -fx-text-fill: #6B7280;"/>
+        </HBox>
+    </top>
+
+    <!-- ── Left sidebar: user list ───────────────────────────────────────── -->
+    <left>
+        <VBox prefWidth="175"
+              style="-fx-background-color: #1E1E2E;">
+
+            <!-- Sidebar header -->
+            <HBox alignment="CENTER_LEFT" spacing="8"
+                  style="-fx-background-color: #16162A; -fx-padding: 14 14 12 14;">
+                <Label text="USERS"
+                       style="-fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #6B7280;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="&#10227;" onAction="#onRefreshUsers"
+                        style="-fx-background-color: #2D2D44; -fx-background-radius: 5;
+                               -fx-text-fill: #A0A8B8; -fx-font-size: 13; -fx-cursor: hand;
+                               -fx-padding: 2 8; -fx-pref-height: 24;"/>
+            </HBox>
+
+            <ListView fx:id="usersListView" VBox.vgrow="ALWAYS"
+                      style="-fx-background-color: transparent;
+                             -fx-background: transparent;
+                             -fx-control-inner-background: transparent;
+                             -fx-padding: 6 8;">
+            </ListView>
+
+            <!-- Hint label -->
+            <Label text="Double-click a user for private chat"
+                   wrapText="true" alignment="CENTER"
+                   style="-fx-font-size: 10; -fx-font-style: italic; -fx-text-fill: #4A4A6A;
+                          -fx-text-alignment: center; -fx-padding: 8 10 10 10;"/>
+        </VBox>
+    </left>
+
+    <!-- ── Centre: messages + input ─────────────────────────────────────── -->
+    <center>
+        <VBox>
+            <!-- Private chat banner (hidden until a user is double-clicked) -->
+            <HBox fx:id="privateBanner" visible="false" managed="false"
+                  alignment="CENTER_LEFT" spacing="10"
+                  style="-fx-background-color: rgba(245,158,11,0.10);
+                         -fx-border-color: rgba(245,158,11,0.35); -fx-border-width: 0 0 1 0;
+                         -fx-padding: 8 16;">
+                <Label text="&#128274;" style="-fx-font-size: 14;"/>
+                <Label fx:id="privateBannerLabel" text=""
+                       style="-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: #92400E;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="&#8617;  Global Chat" onAction="#onExitPrivate"
+                        style="-fx-background-color: #7C3AED; -fx-background-radius: 8;
+                               -fx-text-fill: white; -fx-font-size: 11; -fx-font-weight: bold;
+                               -fx-padding: 5 12; -fx-cursor: hand;"/>
+            </HBox>
+
+            <!-- Scrollable message area -->
+            <ScrollPane fx:id="chatScrollPane" VBox.vgrow="ALWAYS"
+                        fitToWidth="true" hbarPolicy="NEVER"
+                        style="-fx-background: #F0F2F5;
+                               -fx-background-color: #F0F2F5;
+                               -fx-border-color: transparent;">
+                <VBox fx:id="messagesContainer" fillWidth="true" spacing="6"
+                      style="-fx-padding: 16 20; -fx-background-color: #F0F2F5;"/>
+            </ScrollPane>
+
+            <!-- Input row -->
+            <HBox spacing="8" alignment="CENTER"
+                  style="-fx-background-color: #FFFFFF;
+                         -fx-padding: 12 16;
+                         -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.06), 6, 0, 0, -2);">
+                <TextField fx:id="messageField"
+                           promptText="Type a message  —  /private &lt;user&gt; &lt;msg&gt;  —  /help"
+                           HBox.hgrow="ALWAYS"
+                           style="-fx-background-color: #F3F4F6;
+                                  -fx-background-radius: 22;
+                                  -fx-border-color: transparent;
+                                  -fx-text-fill: #1F2937;
+                                  -fx-prompt-text-fill: #9CA3AF;
+                                  -fx-font-size: 13;
+                                  -fx-padding: 10 18;
+                                  -fx-pref-height: 42;"/>
+                <Button fx:id="sendButton" text="Send" onAction="#onSend"
+                        style="-fx-background-color: #7C3AED;
+                               -fx-background-radius: 21;
+                               -fx-text-fill: white;
+                               -fx-font-size: 13; -fx-font-weight: bold;
+                               -fx-pref-height: 42; -fx-pref-width: 76;
+                               -fx-cursor: hand;"/>
+            </HBox>
+        </VBox>
+    </center>
+
+    <!-- ── Bottom toolbar ───────────────────────────────────────────────── -->
+    <bottom>
+        <HBox spacing="8" alignment="CENTER_LEFT"
+              style="-fx-background-color: #FFFFFF;
+                     -fx-padding: 8 16;
+                     -fx-border-color: #E5E7EB; -fx-border-width: 1 0 0 0;">
+
+            <Button text="&#11014;  Upload" onAction="#onUpload"
+                    style="-fx-background-color: #EDE9FE; -fx-background-radius: 8;
+                           -fx-text-fill: #7C3AED; -fx-font-size: 12; -fx-font-weight: bold;
+                           -fx-padding: 7 16; -fx-cursor: hand;"/>
+
+            <Button text="&#11015;  Download" onAction="#onDownload"
+                    style="-fx-background-color: #ECFDF5; -fx-background-radius: 8;
+                           -fx-text-fill: #059669; -fx-font-size: 12; -fx-font-weight: bold;
+                           -fx-padding: 7 16; -fx-cursor: hand;"/>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <Button text="Disconnect" onAction="#onDisconnect"
+                    style="-fx-background-color: #FEF2F2; -fx-background-radius: 8;
+                           -fx-text-fill: #DC2626; -fx-font-size: 12; -fx-font-weight: bold;
+                           -fx-padding: 7 16; -fx-cursor: hand;"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>
