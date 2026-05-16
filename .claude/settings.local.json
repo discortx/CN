@@ -21,7 +21,10 @@
       "Bash(java --module-path \"C:/javafx/javafx-sdk-21.0.6/lib\" --add-modules javafx.controls,javafx.fxml Main)",
       "Bash(kill %1)",
       "Bash(wait)",
-      "Bash(mkdir -p \"e:/CN/Assignment4/.vscode\")"
+      "Bash(mkdir -p \"e:/CN/Assignment4/.vscode\")",
+      "Bash(mvn compile *)",
+      "Bash(mvn clean *)",
+      "Bash(git checkout *)"
     ],
     "additionalDirectories": [
       "e:\\CN\\Assignment4"

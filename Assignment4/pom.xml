@@ -30,7 +30,41 @@
     </dependencies>
 
     <build>
+        <!-- Use Server/ as the primary source directory; Client/ is added below -->
+        <sourceDirectory>${project.basedir}/Server</sourceDirectory>
+
+        <!-- FXML files live next to the controllers in Client/ -->
+        <resources>
+            <resource>
+                <directory>${project.basedir}/Client</directory>
+                <includes>
+                    <include>**/*.fxml</include>
+                </includes>
+            </resource>
+        </resources>
+
         <plugins>
+            <!-- Add Client/ as an additional source directory -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <id>add-client-source</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${project.basedir}/Client</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -40,6 +74,7 @@
                 </configuration>
             </plugin>
 
+            <!-- Run the JavaFX client:  mvn javafx:run -->
             <plugin>
                 <groupId>org.openjfx</groupId>
                 <artifactId>javafx-maven-plugin</artifactId>
@@ -49,13 +84,21 @@
                 </configuration>
             </plugin>
 
+            <!-- Run the server:  mvn compile exec:exec
+                 Working directory = Server/ so relative paths
+                 (users.txt, ../SharedFiles, ../Logs) resolve correctly. -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.3.0</version>
                 <configuration>
-                    <mainClass>${serverMainClass}</mainClass>
+                    <executable>java</executable>
                     <workingDirectory>${project.basedir}/Server</workingDirectory>
+                    <arguments>
+                        <argument>-cp</argument>
+                        <argument>${project.build.outputDirectory}</argument>
+                        <argument>${serverMainClass}</argument>
+                    </arguments>
                 </configuration>
             </plugin>
         </plugins>
